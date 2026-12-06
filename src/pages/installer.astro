@@ -1,0 +1,260 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import Screenshot from '../components/Screenshot.astro';
+import { SITE } from '../config/site';
+import { toAbsoluteUrl, breadcrumbs } from '../lib/schema';
+
+const crumbs = [{ name: 'Installer', path: '/installer/' }];
+const appHost = new URL(SITE.appUrl).host;
+
+const howTo = {
+  '@type': 'HowTo',
+  name: 'Installer HollyList sur son iPhone',
+  description:
+    "Installer gratuitement HollyList sur iPhone ou iPad, sans passer par l'App Store, en l'ajoutant à l'écran d'accueil depuis Safari, pour recevoir aussi les rappels.",
+  totalTime: 'PT1M',
+  estimatedCost: { '@type': 'MonetaryAmount', currency: 'EUR', value: '0' },
+  tool: [{ '@type': 'HowToTool', name: 'Safari sur iPhone ou iPad' }],
+  step: [
+    {
+      '@type': 'HowToStep',
+      name: 'Ouvrir HollyList',
+      text: `Ouvrez ${SITE.appUrl} dans Safari.`,
+      url: toAbsoluteUrl('/installer/#iphone', Astro.site),
+    },
+    { '@type': 'HowToStep', name: 'Partager', text: 'Touchez le bouton Partager de Safari (un carré avec une flèche vers le haut).' },
+    { '@type': 'HowToStep', name: "Ajouter à l'écran d'accueil", text: "Choisissez « Sur l'écran d'accueil », puis touchez Ajouter." },
+    {
+      '@type': 'HowToStep',
+      name: 'Se connecter et activer les rappels',
+      text: "Ouvrez HollyList depuis son icône, saisissez votre email et le code reçu, puis activez les rappels dans votre profil.",
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Installer HollyList sur Android, iPhone et ordinateur"
+  description="Installez HollyList gratuitement en 1 minute : application Android, écran d'accueil de l'iPhone, ou navigateur sur ordinateur. Vos proches, eux, n'ont rien à installer."
+  schema={[howTo, breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">Installation</p>
+    <h1>Installer HollyList</h1>
+    <p class="lead">
+      HollyList fonctionne immédiatement dans votre navigateur, sur tous vos appareils. Vous pouvez aussi l'installer
+      sur votre téléphone en moins d'une minute, gratuitement, pour recevoir vos rappels.
+    </p>
+    <div class="quick card">
+      <div>
+        <h2>Le plus rapide : rien à installer</h2>
+        <p>Ouvrez l'application, saisissez votre email, entrez le code reçu. C'est tout.</p>
+      </div>
+      <a class="btn btn-primary" href={SITE.appUrl}>Ouvrir {appHost} <Icon name="arrow-right" size={18} /></a>
+    </div>
+    <ul class="pill-list">
+      <li><Icon name="check" size={18} /> Navigateur récent</li>
+      <li><Icon name="check" size={18} /> Une adresse email</li>
+      <li><Icon name="check" size={18} /> Connexion internet</li>
+    </ul>
+  </section>
+
+  <div class="container steps-wrap">
+    <section id="compte" class="block">
+      <header>
+        <span class="icon-chip"><Icon name="mail" /></span>
+        <h2>1. Créer son compte (30 secondes)</h2>
+      </header>
+      <ol>
+        <li>Rendez-vous sur <a href={SITE.appUrl}>{appHost}</a>.</li>
+        <li>Saisissez votre adresse email et validez.</li>
+        <li>Recopiez le code de 6 caractères (lettres et chiffres) reçu par email.</li>
+        <li>Choisissez votre code à 4 chiffres : il cache HollyList à ceux qui utilisent le même appareil que vous.</li>
+      </ol>
+      <p class="tip">
+        Il n'y a <strong>aucun mot de passe</strong> à créer ni à retenir : la connexion et l'inscription ne font qu'un.
+        Vous trouvez déjà l'anniversaire et Noël dans vos événements : ajoutez votre premier proche, et le tour est
+        joué.
+      </p>
+    </section>
+
+    <section id="android" class="block">
+      <header>
+        <span class="icon-chip"><Icon name="smartphone" /></span>
+        <h2>2. Installer sur Android</h2>
+      </header>
+      <p>
+        L'application Android programme elle-même vos rappels, à 9 h : ils s'affichent même sans réseau, et sans aucun
+        service de Google.
+      </p>
+      <div class="store-links">
+        {
+          SITE.android.playStore && (
+            <a class="btn btn-primary" href={SITE.android.playStore}>
+              <Icon name="download" size={18} /> Google Play
+            </a>
+          )
+        }
+        <a class:list={['btn', SITE.android.playStore ? 'btn-ghost' : 'btn-primary']} href={SITE.android.apk} rel="noopener">
+          <Icon name="download" size={18} /> Télécharger l'APK sur GitHub
+        </a>
+      </div>
+      <ol>
+        <li>Sur votre téléphone, ouvrez la <a href={SITE.android.apk} rel="noopener">dernière version sur GitHub</a> et téléchargez le fichier <code>.apk</code>.</li>
+        <li>Ouvrez le fichier téléchargé. Si Android le demande, autorisez votre navigateur à installer des applications.</li>
+        <li>Touchez <strong>Installer</strong> : l'icône HollyList apparaît avec vos autres applications.</li>
+        <li>Ouvrez HollyList, connectez-vous, puis touchez <strong>« Activer les rappels »</strong>.</li>
+      </ol>
+      <p class="tip">
+        Vous préférez ne rien télécharger ? Ouvrez <a href={SITE.appUrl}>{appHost}</a> dans Chrome,
+        touchez le menu <strong>⋮</strong> puis <strong>« Ajouter à l'écran d'accueil »</strong>.
+      </p>
+    </section>
+
+    <section id="iphone" class="block">
+      <header>
+        <span class="icon-chip"><Icon name="smartphone" /></span>
+        <h2>3. Installer sur iPhone et iPad</h2>
+      </header>
+      <p>
+        Sur iPhone, HollyList s'utilise depuis Safari. Ajoutez-la à votre écran d'accueil : elle s'ouvre alors en plein
+        écran comme une application, et c'est la condition pour recevoir les rappels.
+      </p>
+      <ol>
+        <li>Ouvrez <a href={SITE.appUrl}>{appHost}</a> dans <strong>Safari</strong>.</li>
+        <li>Touchez le bouton <strong>Partager</strong> (carré avec une flèche vers le haut).</li>
+        <li>Faites défiler et choisissez <strong>« Sur l'écran d'accueil »</strong>, puis touchez <strong>Ajouter</strong>.</li>
+        <li>Ouvrez HollyList depuis sa nouvelle icône, connectez-vous et activez les rappels dans votre profil.</li>
+      </ol>
+    </section>
+
+    <section id="ordinateur" class="block">
+      <header>
+        <span class="icon-chip"><Icon name="monitor" /></span>
+        <h2>4. Sur ordinateur</h2>
+      </header>
+      <p>
+        Sur Windows, macOS ou Linux, HollyList fonctionne dans tous les navigateurs récents. Une fois les rappels
+        activés, ils s'affichent même quand HollyList est fermée.
+      </p>
+      <ol>
+        <li>Ouvrez <a href={SITE.appUrl}>{appHost}</a> et connectez-vous.</li>
+        <li>Dans votre profil, activez les rappels, puis autorisez les notifications quand le navigateur le demande.</li>
+        <li>Ajoutez l'adresse à vos favoris pour la retrouver en un clic.</li>
+      </ol>
+      <Screenshot name="desktop" class="block-screenshot" />
+    </section>
+
+    <section id="proches" class="block">
+      <header>
+        <span class="icon-chip holly"><Icon name="users" /></span>
+        <h2>Et pour vos proches ? Rien du tout.</h2>
+      </header>
+      <p>
+        Pour voir votre liste d'envies, vos proches ouvrent simplement le lien que vous leur envoyez, dans n'importe
+        quel navigateur. Ils n'ont ni compte à créer, ni code à saisir, ni application à installer.
+      </p>
+    </section>
+
+    <section id="auto-hebergement" class="block">
+      <header>
+        <span class="icon-chip"><Icon name="server" /></span>
+        <h2>Pour les experts : héberger HollyList soi-même</h2>
+      </header>
+      <p>
+        HollyList est open source (GPL-3.0). Si vous voulez garder vos données sur votre propre serveur, l'application
+        web est publiée en image Docker (<code>{SITE.dockerImage}</code>) et tout l'écosystème se lance d'un coup avec
+        le dépôt « wrapper ». La connexion passe par Floraccess, le service d'authentification du même auteur.
+      </p>
+      <ul class="links">
+        <li><a href={SITE.github.app} rel="noopener">Application (Flutter, web et Android)</a></li>
+        <li><a href={SITE.github.server} rel="noopener">Serveur d'API (Node.js, TypeScript)</a></li>
+        <li><a href={SITE.github.database} rel="noopener">Base de données (PostgreSQL)</a></li>
+        <li><a href={SITE.github.wrapper} rel="noopener">Wrapper : tout l'écosystème avec Docker Compose</a></li>
+        <li><a href={SITE.github.auth} rel="noopener">Floraccess, le serveur d'authentification</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <CtaBanner title="C'est installé ? Ajoutez votre premier proche." />
+</BaseLayout>
+
+<style>
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin: 2rem 0 1.25rem;
+    border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+    background: linear-gradient(135deg, var(--brand-soft), var(--surface) 70%);
+  }
+  .quick h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.25em;
+  }
+  .quick p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .quick .btn {
+    white-space: normal;
+  }
+  .steps-wrap {
+    display: grid;
+    gap: clamp(40px, 6vw, 64px);
+    padding-block: clamp(24px, 4vw, 48px);
+  }
+  .block {
+    scroll-margin-top: 90px;
+    max-width: 900px;
+  }
+  .block header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1rem;
+  }
+  .block header .icon-chip {
+    margin: 0;
+    flex: none;
+  }
+  .block header h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+  }
+  .block p,
+  .block li {
+    color: var(--ink-soft);
+  }
+  ol,
+  .links {
+    padding-left: 1.3em;
+    display: grid;
+    gap: 0.45rem;
+    margin: 0 0 1rem;
+  }
+  .tip {
+    padding: 0.9rem 1.1rem;
+    border-left: 4px solid var(--berry);
+    background: var(--bg-alt);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .store-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .store-links .btn {
+    white-space: normal;
+  }
+  .block :global(.block-screenshot) {
+    margin: 1.5rem 0;
+  }
+</style>

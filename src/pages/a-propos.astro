@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site';
+import { toAbsoluteUrl, breadcrumbs } from '../lib/schema';
+
+const crumbs = [{ name: 'À propos', path: '/a-propos/' }];
+const aboutPage = {
+  '@type': 'AboutPage',
+  name: 'À propos de HollyList',
+  url: toAbsoluteUrl('/a-propos/', Astro.site),
+  about: { '@id': toAbsoluteUrl('/#app', Astro.site) },
+  inLanguage: 'fr-FR',
+};
+---
+
+<BaseLayout
+  title="À propos : un projet libre, simple et gratuit"
+  description="HollyList est un projet open source créé par Floris Robart pour offrir le bon cadeau au bon moment. Sa philosophie : anticiper, rester simple pour tous, garder la surprise."
+  schema={[aboutPage, breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">À propos</p>
+    <h1>Faire plaisir, sans la charge mentale</h1>
+    <p class="lead">
+      HollyList est née d'une idée simple : on a presque toujours envie de faire plaisir. Ce qui manque, c'est d'y
+      penser à temps, et d'avoir la bonne idée sous la main.
+    </p>
+  </section>
+
+  <section class="container prose">
+    <h2>Pourquoi HollyList ?</h2>
+    <p>
+      Les idées de cadeaux arrivent n'importe quand : au détour d'une conversation en juillet, devant une vitrine en
+      mars. Les dates, elles, arrivent toujours trop vite. Entre les deux, tout s'éparpille : une note sur le
+      téléphone, un message perdu dans un groupe, un souvenir qui s'efface.
+    </p>
+    <p>
+      HollyList réunit tout au même endroit, proche par proche, et vous prévient assez tôt pour agir : un mois pour
+      trouver, une semaine pour ne pas oublier d'acheter. Et quand c'est vous qui recevez, votre liste d'envies évite à
+      vos proches de deviner, sans jamais vous dévoiler ce qu'ils ont choisi.
+    </p>
+
+    <h2>Nos principes</h2>
+    <ul class="check-list">
+      <li><Icon name="check" size={18} /> <span><strong>Anticiper.</strong> Chaque écran dit quoi faire ensuite, avant qu'il ne soit trop tard.</span></li>
+      <li><Icon name="check" size={18} /> <span><strong>Simple pour tous.</strong> Une action principale par écran, des dates concrètes, jamais une information par la couleur seule : HollyList doit rester facile, y compris avec un TDAH, un trouble autistique ou un trouble dys.</span></li>
+      <li><Icon name="check" size={18} /> <span><strong>Garder la surprise.</strong> Les réservations sont cachées à qui reçoit, les rappels ne nomment jamais un cadeau, et un code cache l'application.</span></li>
+      <li><Icon name="check" size={18} /> <span><strong>Gratuité et indépendance.</strong> Aucune boutique, aucune publicité, aucune fonctionnalité payante.</span></li>
+    </ul>
+
+    <h2>Un projet open source</h2>
+    <p>
+      HollyList est développée par <a href={SITE.author.url} rel="author noopener">{SITE.author.name}</a> et publiée sous
+      licence <a href={SITE.licenseUrl} rel="noopener">GNU GPL v3</a>. L'application (Flutter, pour le web et Android),
+      le serveur (Node.js, TypeScript et PostgreSQL) et leur déploiement sont disponibles sur GitHub :
+    </p>
+    <ul>
+      <li><a href={SITE.github.app} rel="noopener">hollylist-app</a> — l'application web et Android</li>
+      <li><a href={SITE.github.server} rel="noopener">hollylist-api</a> — l'API</li>
+      <li><a href={SITE.github.database} rel="noopener">hollylist-database</a> — la base de données et ses migrations</li>
+      <li><a href={SITE.github.wrapper} rel="noopener">hollylist-wrapper</a> — le déploiement de tout l'écosystème</li>
+    </ul>
+
+    <h2>Contact, bugs et suggestions</h2>
+    <p>
+      Une faute de frappe, un bug, une date mal calculée ou une idée de fonctionnalité ? Toutes les remarques sont lues
+      et prises en compte. Écrivez à <a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a> ou ouvrez une issue
+      sur GitHub.
+    </p>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

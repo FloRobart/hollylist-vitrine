@@ -1,0 +1,335 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+/*
+ * HTML/CSS reproduction of the "À venir" screen of the app, with a reminder notification:
+ * sharp on every screen, light, and readable by search engines.
+ * The texts follow the real app: dates written in full, then the time left, gift status
+ * with an icon and a text (never a color alone), and the wording of the API reminders.
+ */
+---
+
+<figure class="mockup" aria-labelledby="mockup-caption">
+  <figcaption id="mockup-caption" class="sr-only">
+    Aperçu de l'écran « À venir » de HollyList : l'anniversaire de Camille samedi 12 décembre, dans 6 jours, avec
+    un cadeau choisi qu'il reste à acheter ; Noël vendredi 25 décembre, dans 19 jours, avec 2 cadeaux prêts et un
+    cadeau à trouver pour Paul ; puis la Saint-Valentin. Une notification annonce : « Anniversaire de Camille dans 1
+    semaine. Camille aura 30 ans le samedi 12 décembre. Le cadeau est choisi, il reste à l'acheter. »
+  </figcaption>
+
+  <div class="notification" aria-hidden="true">
+    <span class="notification-icon"><Logo size={22} /></span>
+    <div>
+      <p class="notification-app">HollyList · il y a 1 jour</p>
+      <p class="notification-title">Anniversaire de Camille dans 1 semaine</p>
+      <p class="notification-body">Camille aura 30 ans le samedi 12 décembre. Le cadeau est choisi, il reste à l'acheter.</p>
+    </div>
+  </div>
+
+  <div class="phone" aria-hidden="true">
+    <div class="screen">
+      <div class="app-bar">
+        <Logo size={26} />
+        <span class="app-name">HollyList</span>
+        <Icon name="lock" size={18} />
+        <Icon name="user" size={18} />
+      </div>
+
+      <p class="group-title">Dans le mois</p>
+
+      <div class="event">
+        <div class="event-head">
+          <span class="event-icon"><Icon name="cake" size={18} /></span>
+          <div>
+            <p class="event-name">Anniversaire de Camille</p>
+            <p class="event-date">samedi 12 décembre · <b>dans 6 jours</b></p>
+          </div>
+        </div>
+        <span class="status to-buy"><Icon name="shopping-bag" size={14} /> Cadeau à acheter</span>
+        <span class="action primary">J'ai acheté « Livre de cuisine japonaise »</span>
+      </div>
+
+      <div class="event">
+        <div class="event-head">
+          <span class="event-icon"><Icon name="tree" size={18} /></span>
+          <div>
+            <p class="event-name">Noël</p>
+            <p class="event-date">vendredi 25 décembre · <b>dans 19 jours</b></p>
+          </div>
+        </div>
+        <div class="statuses">
+          <span class="status ready"><Icon name="check-circle" size={14} /> 2 cadeaux prêts</span>
+          <span class="status missing"><Icon name="gift" size={14} /> Pas encore de cadeau : Paul</span>
+        </div>
+        <span class="action outlined">Choisir un cadeau</span>
+      </div>
+
+      <p class="group-title">Plus tard</p>
+
+      <div class="event compact">
+        <div class="event-head">
+          <span class="event-icon"><Icon name="heart" size={18} /></span>
+          <div>
+            <p class="event-name">Saint-Valentin</p>
+            <p class="event-date">dimanche 14 février · <b>dans 2 mois</b></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <span class="active"><span class="nav-pill"><Icon name="calendar" size={18} /></span>À venir</span>
+        <span><Icon name="users" size={18} />Proches</span>
+        <span><Icon name="gift" size={18} />Cadeaux</span>
+        <span><Icon name="heart" size={18} />Ma liste</span>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .mockup {
+    position: relative;
+    margin: 0 auto;
+    width: min(100%, 360px);
+    padding-top: 64px;
+  }
+
+  /* ---- Notification, above the phone ---- */
+  .notification {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: -28px;
+    right: 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    font-size: 12.5px;
+    line-height: 1.35;
+    animation: notification-in 0.6s 0.4s ease-out both;
+  }
+  @keyframes notification-in {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @media (max-width: 420px) {
+    .notification {
+      left: 0;
+      right: 0;
+    }
+  }
+  .notification p {
+    margin: 0;
+  }
+  .notification-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--bg-alt);
+  }
+  .notification-app {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .notification-title {
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .notification-body {
+    color: var(--ink-soft);
+  }
+
+  /* ---- Phone ---- */
+  .phone {
+    padding: 12px;
+    border-radius: 40px;
+    background: linear-gradient(160deg, #3a2422, #1a1010);
+    box-shadow:
+      0 30px 60px -20px rgb(70 15 10 / 0.45),
+      0 0 0 1px rgb(255 255 255 / 0.06) inset;
+  }
+  /* Colors of the app (Material 3 scheme built from #721414). */
+  .screen {
+    --s-bg: #fff8f7;
+    --s-card: #fff0ef;
+    --s-line: #ecd4d1;
+    --s-ink: #231918;
+    --s-muted: #6b5856;
+    --s-primary: #530006;
+    --s-on-primary: #ffffff;
+    --s-pill: #ffb4ab;
+    border-radius: 30px;
+    background: var(--s-bg);
+    color: var(--s-ink);
+    padding: 16px 12px 0;
+    font-size: 13px;
+    line-height: 1.35;
+    display: grid;
+    gap: 8px;
+    overflow: hidden;
+  }
+  @media (prefers-color-scheme: dark) {
+    .screen {
+      --s-bg: #1a1111;
+      --s-card: #231918;
+      --s-line: #3f2d2b;
+      --s-ink: #f1dedc;
+      --s-muted: #d8c2bf;
+      --s-primary: #ffb4ab;
+      --s-on-primary: #561e19;
+      --s-pill: #73332d;
+    }
+  }
+  .screen p {
+    margin: 0;
+  }
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px 4px;
+  }
+  .app-name {
+    flex: 1;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .group-title {
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--s-muted);
+    margin: 4px 4px 0 !important;
+  }
+  .event {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    background: var(--s-card);
+    border: 1px solid var(--s-line);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .event-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .event-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--s-bg);
+    color: var(--s-primary);
+    flex: none;
+  }
+  .event-name {
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .event-date {
+    color: var(--s-muted);
+    font-size: 12px;
+  }
+  .event-date b {
+    color: var(--s-ink);
+  }
+  .statuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  /* Status pills: same colors as status_colors.dart of the app. */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  .ready {
+    background: #d8f0da;
+    color: #14532d;
+  }
+  .to-buy {
+    background: #ffe9bf;
+    color: #6b4300;
+  }
+  .missing {
+    background: #fbddda;
+    color: #8c1d18;
+  }
+  @media (prefers-color-scheme: dark) {
+    .ready {
+      background: #1d3b24;
+      color: #a8e0b0;
+    }
+    .to-buy {
+      background: #47330a;
+      color: #ffd58a;
+    }
+    .missing {
+      background: #54201c;
+      color: #ffb9b2;
+    }
+  }
+  .action {
+    justify-self: stretch;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+  .primary {
+    background: var(--s-primary);
+    color: var(--s-on-primary);
+  }
+  .outlined {
+    border: 1px solid var(--s-primary);
+    color: var(--s-primary);
+  }
+  .compact {
+    padding-block: 10px;
+  }
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 6px -12px 0;
+    padding: 8px 4px 12px;
+    background: var(--s-card);
+    font-size: 10.5px;
+    color: var(--s-muted);
+  }
+  .bottom-nav span {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+  }
+  .bottom-nav .active {
+    color: var(--s-ink);
+    font-weight: 700;
+  }
+  .nav-pill {
+    padding: 2px 14px;
+    border-radius: 999px;
+    background: var(--s-pill);
+    color: var(--s-ink);
+  }
+</style>

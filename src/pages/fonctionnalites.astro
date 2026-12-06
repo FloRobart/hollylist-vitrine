@@ -1,0 +1,410 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import Screenshot from '../components/Screenshot.astro';
+import { breadcrumbs, softwareApplication } from '../lib/schema';
+import { getScreenshotImageObjects, hasScreenshot, type ScreenshotName } from '../lib/screenshots';
+
+const crumbs = [{ name: 'Fonctionnalités', path: '/fonctionnalites/' }];
+const screenshots = await getScreenshotImageObjects(Astro.site);
+
+interface FeatureSection {
+  id: string;
+  icon: 'calendar' | 'users' | 'cake' | 'gift' | 'euro' | 'bell' | 'heart' | 'link' | 'check-circle' | 'eye-off' | 'repeat' | 'lock' | 'mail' | 'smile';
+  /** Real capture shown next to the text (see src/lib/screenshots.ts), null when none fits. */
+  screenshot: ScreenshotName | null;
+  title: string;
+  paragraphs: string[];
+}
+
+interface FeatureGroup {
+  id: string;
+  title: string;
+  intro: string;
+  sections: FeatureSection[];
+}
+
+const groups: FeatureGroup[] = [
+  {
+    id: 'pour-offrir',
+    title: 'Pour celui qui offre',
+    intro: 'Vos proches, leurs événements, vos idées et vos cadeaux : tout ce qu’il faut pour ne plus rien oublier.',
+    sections: [
+      {
+        id: 'a-venir',
+        icon: 'calendar',
+        screenshot: null,
+        title: 'À venir : quoi faire, et quand',
+        paragraphs: [
+          "C'est l'écran d'accueil de HollyList. Il montre les prochains événements, rangés en « Dans le mois », « Plus tard » et « Sans date », avec pour chacun : quand, pour qui, et où en est le cadeau.",
+          "Chaque événement propose une seule action, la prochaine : « Choisir un cadeau » s'il n'y en a pas encore, « J'ai acheté… » quand il est choisi. Les dates sont écrites en toutes lettres, « samedi 12 décembre », suivies du temps qu'il reste, « dans 6 jours ».",
+        ],
+      },
+      {
+        id: 'proches',
+        icon: 'users',
+        screenshot: null,
+        title: 'Une fiche pour chaque proche',
+        paragraphs: [
+          "Famille, amis, collègues : seul le prénom est obligatoire. Sur la fiche, notez une description et ce que la personne aime ou n'aime pas (sa taille, ses passions, ce qu'elle a déjà…), puis vos idées de cadeaux au fil de l'année.",
+          "La fiche réunit aussi ses événements et tous les cadeaux que vous lui avez déjà faits, pour ne jamais offrir deux fois la même chose. Avec sa date de naissance, HollyList connaît son anniversaire et l'âge qu'elle va fêter.",
+        ],
+      },
+      {
+        id: 'evenements',
+        icon: 'cake',
+        screenshot: 'newEvent',
+        title: 'Tous les événements, dates calculées pour vous',
+        paragraphs: [
+          "Anniversaire et Noël sont déjà là dès le premier jour. Ajoutez la Saint-Valentin, Pâques, les fêtes des mères, des pères, des grands-mères et des grands-pères, la fête du prénom, un anniversaire de mariage, un mariage, une naissance, un baptême, une crémaillère, un diplôme, un départ à la retraite, une soirée… ou tout autre événement que vous nommez vous-même.",
+          "Vous n'avez pas à chercher les dates : celles des fêtes du calendrier sont calculées chaque année, et chaque anniversaire suit la date de naissance du proche. Pour les autres, choisissez la date si vous la connaissez, ou laissez-la « à préciser ». Un événement peut avoir lieu une seule fois, ou revenir chaque année.",
+        ],
+      },
+      {
+        id: 'cadeaux',
+        icon: 'gift',
+        screenshot: 'addGift',
+        title: 'De la simple idée au cadeau offert',
+        paragraphs: [
+          "Un cadeau passe par quatre étapes, que HollyList trouve toute seule : une idée notée pour plus tard, un cadeau à acheter quand il est choisi pour un événement, un cadeau acheté, puis offert une fois l'événement passé.",
+          "La page Cadeaux en fait votre liste de courses : ce qu'il reste à acheter et pour combien, vos idées, ce qui est déjà acheté et ce qui a été offert. Ajoutez un prix, un lien vers la boutique de votre choix et des notes si vous le souhaitez.",
+        ],
+      },
+      {
+        id: 'budget',
+        icon: 'euro',
+        screenshot: null,
+        title: 'Le budget de chaque événement, année par année',
+        paragraphs: [
+          "La fiche d'un événement montre le cadeau de chaque proche et le budget total. Passez d'une année à l'autre pour comparer : combien pour Noël cette année, et l'an dernier ?",
+        ],
+      },
+      {
+        id: 'rappels',
+        icon: 'bell',
+        screenshot: null,
+        title: 'Des rappels 1 mois et 1 semaine avant',
+        paragraphs: [
+          "Un mois avant chaque événement daté, puis une semaine avant, HollyList vous envoie une notification : « Anniversaire de Camille dans 1 semaine. Camille aura 30 ans le samedi 12 décembre. Le cadeau est choisi, il reste à l'acheter. » Un mois pour trouver, une semaine pour ne pas oublier d'acheter.",
+          "La notification ne nomme jamais un cadeau : l'écran peut être vu par la personne à qui il est destiné. Sur Android, l'application programme elle-même ses rappels, qui s'affichent même sans réseau et sans aucun service de Google. Dans un navigateur, ils arrivent même quand HollyList est fermée. Chaque appareil choisit de les activer ou non.",
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pour-recevoir',
+    title: 'Pour celui qui reçoit',
+    intro: 'Votre liste d’envies, partagée en un lien : vos proches savent quoi vous offrir, et vous gardez la surprise.',
+    sections: [
+      {
+        id: 'listes-d-envies',
+        icon: 'heart',
+        screenshot: 'myList',
+        title: 'Une liste d’envies par occasion',
+        paragraphs: [
+          "Créez une liste pour Noël 2026, votre anniversaire, votre crémaillère… ou une liste pour toute l'année, sans occasion. Dans chacune, notez ce qui vous ferait plaisir, avec si vous le voulez un prix, un lien vers une boutique et des précisions (taille, couleur…).",
+          "La date des fêtes du calendrier est calculée pour vous ; pour les autres occasions, vous la choisissez si vous la connaissez.",
+        ],
+      },
+      {
+        id: 'partage',
+        icon: 'link',
+        screenshot: 'sharedList',
+        title: 'Un lien secret, ouvert sans compte',
+        paragraphs: [
+          "Chaque liste a son propre lien, à envoyer par message ou par email. Vos proches l'ouvrent dans leur navigateur, sans compte, sans code et sans rien installer.",
+          "Le lien contient un jeton aléatoire, impossible à deviner. Envoyé à la mauvaise personne ? « Nouveau lien » le remplace et l'ancien ne fonctionne plus. « Arrêter le partage » le supprime. Dans les deux cas, vos envies sont gardées.",
+          "Le lien peut aussi expirer, si vous le voulez : choisissez son dernier jour, HollyList propose le lendemain de l'occasion. « Prolonger le lien » le fait remarcher, sans avoir à le renvoyer.",
+        ],
+      },
+      {
+        id: 'reservation',
+        icon: 'check-circle',
+        screenshot: 'reserve',
+        title: '« Je l’offre » : jamais deux fois le même cadeau',
+        paragraphs: [
+          "Un proche choisit un cadeau et appuie sur « Je l'offre », avec son prénom s'il le souhaite. Les autres proches voient aussitôt que ce cadeau est pris, et en choisissent un autre.",
+          "Seul celui qui a réservé peut annuler sa réservation, depuis l'appareil avec lequel il l'a faite.",
+        ],
+      },
+      {
+        id: 'surprise',
+        icon: 'eye-off',
+        screenshot: 'ownerView',
+        title: 'La surprise est gardée',
+        paragraphs: [
+          "Vous ne voyez jamais les réservations de vos proches. Même en ouvrant votre propre lien avec « Voir comme un proche », HollyList vous reconnaît et les cache, sans changer l'ordre de vos envies pour ne rien laisser deviner.",
+        ],
+      },
+      {
+        id: 'annee-suivante',
+        icon: 'repeat',
+        screenshot: null,
+        title: 'L’année suivante, il suffit de changer d’année',
+        paragraphs: [
+          "Une fois l'occasion passée, sa fiche propose par exemple « Passer à Noël 2027 ». Vos envies et le lien déjà envoyé sont gardés ; seules les réservations de vos proches sont effacées, puisque les cadeaux ont été offerts. HollyList vous prévient avant, puisque vous ne savez pas ce qui était réservé.",
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pour-tous',
+    title: 'Pour tout le monde',
+    intro: 'Sécurité, discrétion et simplicité, sur tous vos appareils.',
+    sections: [
+      {
+        id: 'code',
+        icon: 'lock',
+        screenshot: null,
+        title: 'Un code pour cacher vos cadeaux',
+        paragraphs: [
+          "Un code à 4 chiffres, choisi à la première utilisation, cache HollyList à ceux qui utilisent le même appareil que vous : vos proches ne tombent pas sur leurs cadeaux. Il est demandé à chaque ouverture, et après 1 minute passée hors de l'application. Les pages sont cachées, pas fermées : un formulaire en cours vous attend.",
+          "C'est le même code sur tous vos appareils. Après 5 codes faux, il faut attendre 5 minutes. « Code oublié ? » vous déconnecte : après vous être reconnecté par email, vous en choisissez un nouveau. Sur Android, l'aperçu de HollyList dans les applications récentes reste vide.",
+        ],
+      },
+      {
+        id: 'compte',
+        icon: 'mail',
+        screenshot: null,
+        title: 'Connexion sans mot de passe',
+        paragraphs: [
+          "Saisissez votre email, puis le code de 6 caractères que vous recevez : c'est tout. La connexion et l'inscription ne font qu'un, et il n'y a aucun mot de passe à retenir ni à se faire voler.",
+          "Vos listes, vos proches et vos cadeaux restent sur le serveur, et vous retrouvez tout sur chacun de vos appareils. Depuis votre profil, vous pouvez vous déconnecter de cet appareil ou de tous vos appareils d'un seul geste.",
+        ],
+      },
+      {
+        id: 'simple',
+        icon: 'smile',
+        screenshot: 'darkTheme',
+        title: 'Simple, clair, pour tous',
+        paragraphs: [
+          "HollyList est conçue pour rester facile à utiliser, y compris avec un TDAH, un trouble du spectre de l'autisme ou un trouble dys : une seule action principale par écran, jamais une information par la couleur seule, des dates concrètes, l'essentiel d'abord, le moins possible à saisir, et pas de piège (ce qui est fait peut être annulé, le reste demande une confirmation).",
+          "Thème clair ou sombre, interface en français, prix en euros. HollyList s'ouvre sur téléphone, tablette et ordinateur.",
+        ],
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Fonctionnalités : rappels, idées de cadeaux, liste d'envies partagée"
+  description="Rappels 1 mois et 1 semaine avant chaque événement, fiche de chaque proche, suivi des cadeaux, budget et liste d'envies partagée sans compte. Découvrez HollyList, 100 % gratuite."
+  schema={[softwareApplication(Astro.site, screenshots), breadcrumbs(Astro.site, crumbs)]}
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <p class="eyebrow">Fonctionnalités</p>
+    <h1>Tout pour offrir le bon cadeau, au bon moment</h1>
+    <p class="lead">
+      HollyList répond à deux besoins qui vont ensemble : <strong>ne rien oublier quand vous offrez</strong>,
+      et <strong>dire simplement ce qui vous ferait plaisir quand vous recevez</strong>.
+    </p>
+    <nav class="toc" aria-label="Sommaire des fonctionnalités">
+      {
+        groups.map((group) => (
+          <div class="toc-group">
+            <p>{group.title}</p>
+            <div>
+              {group.sections.map((section) => (
+                <a href={`#${section.id}`}>{section.title}</a>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </nav>
+  </section>
+
+  {
+    groups.map((group) => (
+      <div class="container group" id={group.id}>
+        <header class="group-head">
+          <h2>{group.title}</h2>
+          <p>{group.intro}</p>
+        </header>
+        <div class="features">
+          {group.sections.map((section) => (
+            <section
+              id={section.id}
+              class:list={['feature', { 'has-screenshot': section.screenshot && hasScreenshot(section.screenshot) }]}
+            >
+              <span class="icon-chip">
+                <Icon name={section.icon} />
+              </span>
+              <div>
+                <h3>{section.title}</h3>
+                {section.paragraphs.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+              {section.screenshot && <Screenshot name={section.screenshot} class="feature-screenshot" />}
+            </section>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Comparatif</p>
+        <h2>HollyList face aux autres façons de s'organiser</h2>
+        <p>Chaque méthode a ses forces. Voici où se situe HollyList.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">HollyList</th>
+              <th scope="col">Notes du téléphone</th>
+              <th scope="col">Liste d'un site marchand</th>
+              <th scope="col">Groupe de discussion familial</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Prix</th><td><strong>Gratuit</strong></td><td>Gratuit</td><td>Gratuit</td><td>Gratuit</td></tr>
+            <tr><th scope="row">Rappel avant chaque événement</th><td><strong>Oui, 1 mois et 1 semaine avant</strong></td><td>Non</td><td>Non</td><td>Non</td></tr>
+            <tr><th scope="row">Idées rangées par proche</th><td><strong>Oui</strong></td><td>À organiser soi-même</td><td>Non</td><td>Perdues dans le fil</td></tr>
+            <tr><th scope="row">Liste ouverte sans compte</th><td><strong>Oui</strong></td><td>Copier-coller</td><td>Variable</td><td>Oui</td></tr>
+            <tr><th scope="row">Réservation cachée au destinataire</th><td><strong>Oui, toujours</strong></td><td>Non</td><td>Variable</td><td>Groupe sans lui, à créer</td></tr>
+            <tr><th scope="row">Cadeaux de n'importe quelle boutique</th><td><strong>Oui</strong></td><td>Oui</td><td>Surtout ceux du site</td><td>Oui</td></tr>
+            <tr><th scope="row">Budget par événement</th><td><strong>Oui, année par année</strong></td><td>Non</td><td>Non</td><td>Non</td></tr>
+            <tr><th scope="row">Publicité</th><td><strong>Aucune</strong></td><td>Aucune</td><td>Offres du site</td><td>Variable</td></tr>
+            <tr><th scope="row">Code source ouvert</th><td><strong>Oui (GPL-3.0)</strong></td><td>Non</td><td>Non</td><td>Variable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container grid grid-2">
+      <div>
+        <p class="eyebrow">En toute honnêteté</p>
+        <h2>Ce que HollyList ne fait pas</h2>
+        <p>Pour que vous sachiez exactement à quoi vous attendre.</p>
+      </div>
+      <ul class="check-list not">
+        <li><Icon name="ban" size={18} /> <span>Pas de boutique ni d'achat dans l'application : vous achetez où vous voulez, HollyList garde seulement le lien que vous avez saisi.</span></li>
+        <li><Icon name="ban" size={18} /> <span>Pas de cagnotte ni de paiement entre proches.</span></li>
+        <li><Icon name="ban" size={18} /> <span>Pas d'import des contacts ni de l'agenda : vous ajoutez vous-même les proches et les événements qui comptent.</span></li>
+        <li><Icon name="ban" size={18} /> <span>Pas d'application sur l'App Store : sur iPhone, HollyList s'ajoute à l'écran d'accueil depuis Safari.</span></li>
+        <li><Icon name="ban" size={18} /> <span>Pas de publicité, pas d'offre premium, pas de revente de données.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  .toc {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+  .toc-group p {
+    margin: 0 0 0.5rem;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .toc-group div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .toc a {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--ink);
+    border-color: var(--berry);
+  }
+
+  .group {
+    padding-block: clamp(24px, 4vw, 40px);
+    scroll-margin-top: 80px;
+  }
+  .group-head {
+    margin-bottom: 20px;
+    max-width: 700px;
+  }
+  .group-head p {
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+  }
+  .features {
+    display: grid;
+    gap: 16px;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    padding: clamp(22px, 4vw, 36px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    scroll-margin-top: 90px;
+  }
+  /* Screenshot in a third column on wide screens, under the text otherwise. */
+  .feature.has-screenshot {
+    grid-template-columns: auto 1fr minmax(0, 240px);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .feature.has-screenshot {
+      grid-template-columns: auto 1fr;
+    }
+    .feature :global(.feature-screenshot) {
+      grid-column: 2;
+      max-width: 260px;
+      margin: 0.5rem 0 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .feature,
+    .feature.has-screenshot {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .feature :global(.feature-screenshot) {
+      grid-column: 1;
+      margin: 1.25rem auto 0;
+    }
+  }
+  .feature h3 {
+    font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  }
+  .feature p {
+    color: var(--ink-soft);
+    max-width: 760px;
+  }
+  .feature p:last-child {
+    margin-bottom: 0;
+  }
+  .not {
+    color: var(--ink-soft);
+  }
+  .not svg {
+    color: var(--danger);
+  }
+  td strong {
+    color: var(--success);
+  }
+</style>

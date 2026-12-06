@@ -1,0 +1,530 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AppMockup from '../components/AppMockup.astro';
+import WishlistDemo from '../components/WishlistDemo.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site';
+import { FAQS } from '../data/faq';
+import { softwareApplication } from '../lib/schema';
+import { getScreenshotImageObjects } from '../lib/screenshots';
+
+const screenshots = await getScreenshotImageObjects(Astro.site);
+
+// Displayed only: no FAQPage markup here, these questions are already marked up
+// on /faq/ and Google asks to mark up a repeated FAQ only once.
+const homeFaqs = FAQS.filter((faq) => faq.isOnHomePage);
+
+/** Everyday problems of gift giving, each with the answer of HollyList. */
+const problems = [
+  {
+    icon: 'bell',
+    quote: '« Son anniversaire, c’était hier ? »',
+    answer: 'Un rappel 1 mois, puis 1 semaine avant chaque événement : le temps de trouver, de commander et d’emballer.',
+  },
+  {
+    icon: 'lightbulb',
+    quote: '« J’avais l’idée parfaite… en juillet. »',
+    answer: 'Notez une idée dès qu’elle vous vient, sur la fiche du proche. Elle vous attend le jour où vous en avez besoin.',
+  },
+  {
+    icon: 'repeat',
+    quote: '« On lui a offert le même livre, à deux. »',
+    answer: 'Dans une liste d’envies partagée, chacun réserve ce qu’il offre : les autres voient que c’est pris.',
+  },
+  {
+    icon: 'message',
+    quote: '« Qu’est-ce qui te ferait plaisir ? — Je ne sais pas… »',
+    answer: 'Votre liste d’envies, envoyée par un simple lien. Vos proches l’ouvrent sans compte et savent quoi vous offrir.',
+  },
+  {
+    icon: 'euro',
+    quote: '« J’ai dépensé combien pour Noël, déjà ? »',
+    answer: 'Le budget de chaque événement, proche par proche, et année après année pour comparer.',
+  },
+  {
+    icon: 'eye-off',
+    quote: '« Elle a vu son cadeau sur mon téléphone. »',
+    answer: 'Un code à 4 chiffres cache l’application, et les rappels ne nomment jamais un cadeau.',
+  },
+] as const;
+
+const features = [
+  {
+    icon: 'calendar',
+    title: 'À venir',
+    text: 'Les prochains événements, pour qui, où en est chaque cadeau, et la seule chose à faire ensuite.',
+    anchor: 'a-venir',
+  },
+  {
+    icon: 'users',
+    title: 'Une fiche par proche',
+    text: 'Ce qu’il aime, ce qu’il n’aime pas, sa taille, ses idées de cadeaux et tout ce que vous lui avez déjà offert.',
+    anchor: 'proches',
+  },
+  {
+    icon: 'gift',
+    title: 'De l’idée au cadeau offert',
+    text: 'Idée, à acheter, acheté, offert : HollyList suit chaque cadeau toute seule, avec sa liste de courses.',
+    anchor: 'cadeaux',
+  },
+  {
+    icon: 'bell',
+    title: 'Rappels à temps',
+    text: 'Une notification 1 mois et 1 semaine avant chaque événement, sur téléphone comme sur ordinateur.',
+    anchor: 'rappels',
+  },
+  {
+    icon: 'heart',
+    title: 'Listes d’envies partagées',
+    text: 'Une liste par occasion, un lien secret à envoyer, et « Je l’offre » pour réserver sans gâcher la surprise.',
+    anchor: 'listes-d-envies',
+  },
+  {
+    icon: 'lock',
+    title: 'Vos cadeaux bien cachés',
+    text: 'Un code à 4 chiffres, le même sur tous vos appareils, pour que personne ne tombe sur sa surprise.',
+    anchor: 'code',
+  },
+] as const;
+---
+
+<BaseLayout schema={[softwareApplication(Astro.site, screenshots)]}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Application gratuite pour les cadeaux et les fêtes</p>
+        <h1>Le bon cadeau, au bon moment, <mark>sans rien oublier</mark>.</h1>
+        <p class="lead">
+          <strong>HollyList</strong> réunit tout ce qui concerne vos proches : ce qu'ils aiment, les dates à ne pas
+          oublier, vos idées et vos cadeaux. Elle vous prévient 1 mois et 1 semaine avant chaque événement, et partage
+          votre propre liste d'envies d'un simple lien.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={SITE.appUrl}>Commencer gratuitement <Icon name="arrow-right" size={18} /></a>
+          <a class="btn btn-ghost" href="#comment-ca-marche">Comment ça marche ?</a>
+        </div>
+        <ul class="pill-list">
+          <li><Icon name="check" size={18} /> Gratuit, sans pub</li>
+          <li><Icon name="check" size={18} /> Sans mot de passe</li>
+          <li><Icon name="check" size={18} /> Vos proches n'ont besoin de rien</li>
+          <li><Icon name="check" size={18} /> Open source</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <AppMockup />
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEMS SOLVED -->
+  <section class="section section-alt" id="problemes">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Les problèmes que HollyList résout</p>
+        <h2>Offrir, c'est facile. Y penser à temps, beaucoup moins.</h2>
+        <p>
+          Les idées arrivent au mauvais moment, les dates passent sans prévenir et personne ne sait qui offre quoi.
+          Vous reconnaissez-vous ?
+        </p>
+      </div>
+      <ul class="grid grid-3 problems">
+        {
+          problems.map((problem) => (
+            <li class="card problem">
+              <span class="icon-chip">
+                <Icon name={problem.icon} />
+              </span>
+              <p class="problem-quote">{problem.quote}</p>
+              <p class="problem-answer">
+                <Icon name="arrow-right" size={16} />
+                <span>{problem.answer}</span>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">La différence HollyList</p>
+        <h2>Deux Noëls, la même famille</h2>
+        <p>
+          Les cadeaux ratés viennent rarement d'un manque d'envie de faire plaisir. Ils viennent d'un manque de temps,
+          et d'informations éparpillées entre un carnet, des messages et la mémoire de chacun.
+        </p>
+      </div>
+      <div class="grid grid-2 compare">
+        <div class="card without">
+          <h3>Sans HollyList</h3>
+          <ol>
+            <li><b>20 décembre.</b> « Il faudrait que je pense aux cadeaux. »</li>
+            <li><b>23 décembre.</b> Course dans les magasins, idée trouvée par défaut.</li>
+            <li><b>Le 24 au soir.</b> L'idée géniale de juillet vous revient. Trop tard.</li>
+            <li><b>Le 25.</b> Camille ouvre deux fois le même livre de cuisine.</li>
+          </ol>
+        </div>
+        <div class="card with">
+          <h3>Avec HollyList</h3>
+          <ol>
+            <li><b>25 novembre.</b> Notification : « Noël dans 1 mois ».</li>
+            <li><b>Le soir même.</b> Les idées notées toute l'année sont là, proche par proche.</li>
+            <li><b>Début décembre.</b> Camille a partagé sa liste : chacun a réservé un cadeau différent.</li>
+            <li><b>Le 25.</b> Tout le monde est gâté, et personne n'a couru.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt" id="comment-ca-marche">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Simple comme 1, 2, 3</p>
+        <h2>Comment ça marche ?</h2>
+        <p>Pas de tableur, pas de carnet perdu, pas de mot de passe. Trois étapes, et HollyList s'occupe du reste.</p>
+      </div>
+      <ol class="steps grid grid-3">
+        <li class="card">
+          <span class="step-number">1</span>
+          <h3>Ajoutez vos proches</h3>
+          <p>
+            Seul le prénom est obligatoire. Ajoutez sa date de naissance pour son anniversaire, et ce qu'il aime quand
+            vous y pensez.
+          </p>
+        </li>
+        <li class="card">
+          <span class="step-number">2</span>
+          <h3>Notez idées et événements</h3>
+          <p>
+            Anniversaires et Noël sont déjà là. Ajoutez la fête des mères, un mariage, une crémaillère… et vos idées au
+            fil de l'année.
+          </p>
+        </li>
+        <li class="card">
+          <span class="step-number">3</span>
+          <h3>Laissez-vous prévenir</h3>
+          <p>
+            1 mois et 1 semaine avant, HollyList vous rappelle l'événement. Choisissez une idée, achetez-la, cochez :
+            c'est prêt.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- WISH LIST DEMO -->
+  <section class="section" id="liste-d-envies">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Et quand c'est vous qui recevez</p>
+        <h2>Une liste d'envies qui garde la surprise</h2>
+        <p>
+          Créez une liste pour Noël, votre anniversaire ou toute l'année, puis envoyez son lien. Vos proches l'ouvrent
+          sans compte et réservent ce qu'ils offrent. Essayez : appuyez sur « Je l'offre » à gauche, et regardez ce que
+          voit Camille à droite.
+        </p>
+      </div>
+      <WishlistDemo />
+      <ul class="pill-list demo-points">
+        <li><Icon name="check" size={18} /> Une liste par occasion</li>
+        <li><Icon name="check" size={18} /> Un lien secret, que vous pouvez changer</li>
+        <li><Icon name="check" size={18} /> Expiration du lien si vous le souhaitez</li>
+        <li><Icon name="check" size={18} /> L'année suivante, il suffit de changer d'année</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Fonctionnalités</p>
+        <h2>Tout ce qui concerne vos proches, au même endroit</h2>
+        <p>Pour celui qui offre comme pour celui qui reçoit, chaque écran répond à une seule question : quoi faire ensuite ?</p>
+      </div>
+      <div class="grid grid-3">
+        {
+          features.map((feature) => (
+            <a class="card feature-card" href={`/fonctionnalites/#${feature.anchor}`}>
+              <span class="icon-chip">
+                <Icon name={feature.icon} />
+              </span>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </a>
+          ))
+        }
+      </div>
+      <p class="center-link"><a href="/fonctionnalites/">Voir toutes les fonctionnalités <Icon name="arrow-right" size={16} /></a></p>
+    </div>
+  </section>
+
+  <!-- SIMPLE FOR EVERYONE -->
+  <section class="section">
+    <div class="container simple-grid">
+      <div>
+        <p class="eyebrow">Pensée pour tout le monde</p>
+        <h2>Simple, même les jours de rush</h2>
+        <p class="lead">
+          HollyList est conçue pour rester facile à utiliser par tous, y compris avec un TDAH, un trouble du spectre
+          de l'autisme ou un trouble dys. Chaque nouvel écran suit les mêmes règles.
+        </p>
+      </div>
+      <ul class="check-list rules">
+        <li><Icon name="check" size={18} /> <span><strong>Une seule action principale par écran</strong>, avec un verbe : « Choisir un cadeau », « J'ai acheté… ».</span></li>
+        <li><Icon name="check" size={18} /> <span><strong>Jamais une information par la couleur seule</strong> : toujours une icône et un texte.</span></li>
+        <li><Icon name="check" size={18} /> <span><strong>Des dates concrètes</strong> : « samedi 12 décembre », puis « dans 6 jours ».</span></li>
+        <li><Icon name="check" size={18} /> <span><strong>L'essentiel d'abord</strong>, le reste se déplie quand vous en avez besoin.</span></li>
+        <li><Icon name="check" size={18} /> <span><strong>Le moins possible à saisir</strong> : un prénom, ou le nom d'un cadeau, suffit.</span></li>
+        <li><Icon name="check" size={18} /> <span><strong>Pas de piège</strong> : ce qui est fait peut être annulé, le reste demande une confirmation.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FREE -->
+  <section class="section section-alt">
+    <div class="container free-grid">
+      <div>
+        <p class="eyebrow">Gratuit. Vraiment.</p>
+        <h2>Pas d'abonnement. Pas de pub. Rien à vous vendre.</h2>
+        <p class="lead">
+          Beaucoup de listes de cadeaux appartiennent à une boutique, qui a intérêt à ce que vous y achetiez. HollyList
+          est un projet open source indépendant : toutes ses fonctionnalités sont gratuites, pour tout le monde.
+        </p>
+        <a class="btn btn-primary" href={SITE.appUrl}>Créer mon compte gratuit</a>
+      </div>
+      <ul class="grid free-list">
+        <li class="card"><span class="icon-chip"><Icon name="gift" /></span><div><h3>0 €, pour toujours</h3><p>Aucune version premium, aucune fonctionnalité bloquée.</p></div></li>
+        <li class="card"><span class="icon-chip"><Icon name="shopping-bag" /></span><div><h3>Achetez où vous voulez</h3><p>Aucune boutique, aucun lien sponsorisé, aucune commission.</p></div></li>
+        <li class="card"><span class="icon-chip"><Icon name="ban" /></span><div><h3>Zéro publicité</h3><p>Ni pub, ni pistage, ni revente de vos données.</p></div></li>
+        <li class="card"><span class="icon-chip"><Icon name="code" /></span><div><h3>Code ouvert</h3><p>Publié sous licence GPL-3.0, vérifiable par tous.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Partout avec vous</p>
+        <h2>Sur votre téléphone et votre ordinateur</h2>
+        <p>HollyList s'ouvre dans n'importe quel navigateur, et vos données vous suivent sur tous vos appareils.</p>
+      </div>
+      <div class="grid grid-3">
+        <a class="card install-card" href="/installer/#android">
+          <span class="icon-chip holly"><Icon name="smartphone" /></span>
+          <h3>Android</h3>
+          <p>Une application avec des rappels qui fonctionnent même sans réseau, sans aucun service de Google.</p>
+        </a>
+        <a class="card install-card" href="/installer/#iphone">
+          <span class="icon-chip holly"><Icon name="smartphone" /></span>
+          <h3>iPhone et iPad</h3>
+          <p>Ajoutez HollyList à votre écran d'accueil depuis Safari : elle s'ouvre comme une application.</p>
+        </a>
+        <a class="card install-card" href="/installer/#ordinateur">
+          <span class="icon-chip holly"><Icon name="monitor" /></span>
+          <h3>Ordinateur</h3>
+          <p>Windows, macOS ou Linux : dans le navigateur, avec les rappels même quand HollyList est fermée.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Questions fréquentes</p>
+        <h2>Vous vous demandez sûrement…</h2>
+      </div>
+      <FaqList items={homeFaqs} />
+      <p class="center-link"><a href="/faq/">Toutes les questions <Icon name="arrow-right" size={16} /></a></p>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 96px);
+    background:
+      radial-gradient(60% 55% at 88% 18%, color-mix(in srgb, var(--berry) 16%, transparent), transparent 70%),
+      radial-gradient(45% 45% at 70% 85%, color-mix(in srgb, var(--holly) 12%, transparent), transparent 70%);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(32px, 6vw, 72px);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 1.75rem 0 1.5rem;
+  }
+
+  .problems {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .problem {
+    display: flex;
+    flex-direction: column;
+  }
+  .problem-quote {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' 80;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink) !important;
+  }
+  .problem-answer {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+  .problem-answer :global(svg) {
+    flex: none;
+    margin-top: 0.3em;
+    color: var(--holly);
+  }
+
+  .compare ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+    color: var(--ink-soft);
+  }
+  .compare b {
+    color: var(--ink);
+  }
+  .without h3 {
+    color: var(--muted);
+  }
+  .with {
+    border-color: color-mix(in srgb, var(--holly) 40%, var(--line));
+    background: linear-gradient(160deg, var(--holly-soft), var(--surface) 60%);
+  }
+  .with h3 {
+    color: var(--holly);
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--brand-ink);
+    font-weight: 800;
+    margin-bottom: 1rem;
+  }
+
+  .demo-points {
+    margin-top: 1.5rem;
+  }
+
+  .feature-card {
+    color: inherit;
+    text-decoration: none;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+
+  .center-link {
+    text-align: center;
+    margin: 2rem 0 0;
+    font-weight: 800;
+  }
+  .center-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .simple-grid,
+  .free-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 6vw, 64px);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .simple-grid,
+    .free-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rules {
+    margin: 0;
+    gap: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .rules strong {
+    color: var(--ink);
+  }
+
+  .free-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 520px) {
+    .free-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  .free-list .card {
+    padding: 20px;
+  }
+  .free-list h3 {
+    font-size: 1.05rem;
+  }
+  .free-list p {
+    font-size: 0.95rem;
+  }
+
+  .install-card {
+    color: inherit;
+    text-decoration: none;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .install-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../config/site';
+
+const crumbs = [{ name: 'Confidentialité', path: '/confidentialite/' }];
+const appHost = new URL(SITE.appUrl).host;
+const contactMailto = `mailto:${SITE.author.email}`;
+const accountDeletionMailto = `${contactMailto}?subject=Suppression%20de%20mon%20compte%20HollyList`;
+
+// Update this date whenever the content of the policy changes.
+const lastUpdated = new Date('2026-12-06');
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+---
+
+<BaseLayout
+  title="Politique de confidentialité"
+  description="Comment HollyList traite vos données et celles de vos proches : aucun cookie publicitaire, rien de vendu, réservations cachées, suppression du compte sur simple demande. Vos droits RGPD."
+>
+  <section class="container page-hero">
+    <Breadcrumbs items={crumbs} />
+    <h1>Politique de confidentialité</h1>
+    <p class="lead">
+      En bref : ce site ne vous suit pas, l'application ne collecte que ce qui est nécessaire pour fonctionner, rien
+      n'est vendu ni utilisé pour de la publicité, et vous pouvez tout supprimer sur simple demande.
+    </p>
+    <p class="updated">
+      Dernière mise à jour : <time datetime={lastUpdated.toISOString().slice(0, 10)}>{dateFormat.format(lastUpdated)}</time>
+    </p>
+  </section>
+
+  <section class="container prose legal">
+    <h2>Responsable du traitement</h2>
+    <p>
+      HollyList est un projet personnel et non commercial. Le responsable du traitement des données est {SITE.author.name}, 
+      joignable à <a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a>.
+    </p>
+
+    <h2>Ce site vitrine</h2>
+    <p>
+      Ce site n'utilise <strong>aucun cookie</strong>, aucun outil de mesure d'audience et aucun traceur publicitaire.
+      Les polices et images sont hébergées sur le site lui-même : votre navigation n'est transmise à aucun service
+      tiers. C'est pourquoi aucun bandeau de consentement ne vous est demandé.
+    </p>
+    <p>
+      Comme tout serveur web, le serveur conserve temporairement des journaux techniques (adresse IP, date, page
+      demandée) à des fins de sécurité.
+    </p>
+
+    <h2>Les données traitées par l'application</h2>
+    <p>Pour fonctionner, l'application HollyList ({appHost}) traite :</p>
+    <ul>
+      <li><strong>Votre adresse email</strong> et votre pseudo, pour créer votre compte et vous envoyer le code de connexion.</li>
+      <li>
+        <strong>Ce que vous saisissez sur vos proches</strong> : leur prénom, et si vous le souhaitez leur date de
+        naissance, une description et leurs goûts.
+      </li>
+      <li>
+        <strong>Vos événements, vos idées et vos cadeaux</strong> : leur nom, leur date, leur prix, un lien et vos notes.
+      </li>
+      <li>
+        <strong>Vos listes d'envies</strong>, leurs envies et leur lien de partage. Les proches qui ouvrent ce lien
+        voient votre pseudo, le nom et l'occasion de la liste, et vos envies.
+      </li>
+      <li>
+        <strong>L'empreinte de votre code à 4 chiffres</strong> : le code lui-même n'est jamais enregistré, seule une
+        empreinte qui ne permet pas de le retrouver est gardée.
+      </li>
+      <li>
+        <strong>L'abonnement de votre navigateur aux rappels</strong>, si vous les activez sur un ordinateur ou un
+        iPhone.
+      </li>
+      <li>
+        <strong>Des données techniques</strong> (adresse IP, date et nature des requêtes), conservées temporairement
+        dans les journaux du serveur pour la sécurité et la protection contre les abus.
+      </li>
+    </ul>
+    <p>
+      Les informations sur vos proches ne sont visibles que par vous. N'y notez que ce qui vous aide à leur faire
+      plaisir. HollyList n'affiche aucune publicité et ne contient aucun outil de mesure d'audience ni traceur.
+    </p>
+
+    <h3>Si vous ouvrez la liste d'envies d'un proche</h3>
+    <p>
+      Vous n'avez pas besoin de compte. Si vous réservez un cadeau avec « Je l'offre », HollyList enregistre le prénom
+      que vous avez choisi d'indiquer (facultatif) et l'empreinte d'une clé de réservation. La clé elle-même reste sur
+      votre appareil : c'est elle qui vous permet, et à vous seul, d'annuler votre réservation. La personne qui a
+      partagé la liste ne voit jamais les réservations.
+    </p>
+
+    <h3>Stockage sur votre appareil</h3>
+    <p>
+      L'application n'utilise pas de cookie. Elle enregistre dans le stockage local de votre navigateur ou de votre
+      téléphone uniquement ce qui lui est nécessaire : votre jeton de connexion (pour rester connecté), votre adresse
+      email, votre choix de thème clair ou sombre, votre choix d'activer les rappels, et les clés des réservations que
+      vous avez faites depuis une liste partagée. Vos proches, vos cadeaux et vos listes restent sur le serveur : aucune
+      copie n'en est gardée sur votre appareil. Le jeton de connexion est effacé à la déconnexion ; le reste peut être
+      effacé en vidant les données du site dans votre navigateur, ou les données de l'application sur votre téléphone.
+    </p>
+
+    <h2>Pourquoi ces données sont traitées</h2>
+    <ul>
+      <li>
+        <strong>Fournir le service que vous demandez</strong> (compte, connexion, rappels, listes d'envies et
+        réservations) : c'est la base légale de l'exécution du service (article 6.1.b du RGPD).
+      </li>
+      <li>
+        <strong>Assurer la sécurité</strong> du site et de l'application (journaux techniques, limitation des abus) :
+        c'est l'intérêt légitime de garder le service fiable et sûr (article 6.1.f du RGPD).
+      </li>
+    </ul>
+    <p>Vos données ne sont jamais utilisées à des fins publicitaires, ni vendues, ni cédées à des tiers.</p>
+
+    <h2>Où sont hébergées vos données</h2>
+    <p>
+      Le site, l'application, son serveur et sa base de données sont hébergés <strong>en France</strong>, chez
+      {SITE.host.name} ({SITE.host.address}).
+    </p>
+
+    <h2>Qui peut accéder à vos données</h2>
+    <p>Seul {SITE.author.name} administre le service. Des prestataires interviennent techniquement :</p>
+    <ul>
+      <li><strong>{SITE.host.name}</strong>, l'hébergeur des serveurs, en France.</li>
+      <li>
+        <strong>Google</strong>, pour l'envoi des emails contenant votre code de connexion, depuis une adresse Gmail.
+        Votre adresse email et le contenu de ces messages transitent donc par Google LLC, société établie aux
+        États-Unis. Ce transfert est encadré par le cadre de protection des données UE–États-Unis (Data Privacy
+        Framework), reconnu par la Commission européenne comme offrant un niveau de protection adéquat.
+      </li>
+      <li>
+        <strong>Le service de notifications de votre navigateur</strong> (Google pour Chrome, Mozilla pour Firefox,
+        Apple pour Safari, Microsoft pour Edge), uniquement si vous activez les rappels dans un navigateur. Il
+        achemine les rappels jusqu'à votre appareil ; leur contenu est chiffré, et un rappel ne nomme jamais un cadeau.
+        Sur Android, l'application programme elle-même ses rappels, sans aucun service de Google.
+      </li>
+    </ul>
+
+    <h2>Durée de conservation</h2>
+    <p>
+      Vos données de compte (adresse email, proches, événements, cadeaux, listes d'envies) sont conservées <strong>tant
+      que votre compte existe</strong>, et définitivement effacées lorsque vous demandez sa suppression. Vous pouvez à
+      tout moment supprimer un proche (avec ses cadeaux), un événement, un cadeau, une liste ou une envie depuis
+      l'application. Les réservations des proches sont effacées quand l'envie ou la liste est supprimée, et quand la
+      liste passe à l'année suivante.
+    </p>
+
+    <h2 id="suppression-compte">Supprimer votre compte et vos données</h2>
+    <p>
+      Pour supprimer votre compte, écrivez à <a href={accountDeletionMailto}>{SITE.author.email}</a> depuis
+      l'adresse email de votre compte HollyList. Votre compte et toutes les données associées sont alors
+      définitivement supprimés, dans un délai d'un mois au maximum, et vous recevez une confirmation par email.
+    </p>
+
+    <h2>Vos droits</h2>
+    <p>
+      Conformément au RGPD, vous pouvez à tout moment accéder à vos données, les rectifier, les supprimer, en demander
+      la portabilité, vous opposer à leur traitement ou en demander la limitation.
+      Écrivez à <a href={contactMailto}>{SITE.author.email}</a> : une réponse vous est apportée dans un délai
+      d'un mois au maximum. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une
+      réclamation à la <a href="https://www.cnil.fr/" rel="noopener">CNIL</a>.
+    </p>
+
+    <h2>Transparence</h2>
+    <p>
+      Le code source de l'application et de son serveur est public : vous pouvez vérifier vous-même comment vos données
+      sont traitées sur <a href={SITE.github.app} rel="noopener">GitHub</a>.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .updated {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  .legal {
+    padding-bottom: 80px;
+  }
+</style>

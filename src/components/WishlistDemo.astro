@@ -1,0 +1,288 @@
+---
+import Icon from './Icon.astro';
+/*
+ * Interactive demo of a shared wish list, side by side:
+ * - on the left, what a relative sees: they can press « Je l'offre »;
+ * - on the right, what the owner of the list sees: nothing changes, the surprise is kept.
+ * Works without JavaScript as a static picture; the script only adds the reservation.
+ */
+
+interface DemoWish {
+  id: string;
+  name: string;
+  details?: string;
+  price?: string;
+  /** First name of the relative who already reserved this wish. */
+  reservedBy?: string;
+}
+
+const wishes: DemoWish[] = [
+  { id: 'livre', name: 'Livre de cuisine japonaise', details: 'Version française, couverture rigide', price: '24,90 €' },
+  { id: 'gants', name: 'Gants de jardinage', details: 'Taille M', price: '15,00 €', reservedBy: 'Papy' },
+  { id: 'escalade', name: 'Une sortie escalade ensemble' },
+];
+---
+
+<div class="demo" data-wishlist-demo>
+  <section class="panel" aria-labelledby="demo-relative-title">
+    <p class="panel-label"><Icon name="users" size={16} /> Ce que voit Mamie, une proche</p>
+    <div class="screen">
+      <h3 id="demo-relative-title">La liste d'envies de Camille</h3>
+      <p class="hint">Choisissez un cadeau, puis appuyez sur « Je l'offre » : les autres proches verront qu'il est pris.</p>
+      <ul class="wishes">
+        {
+          wishes.map((wish) => (
+            <li class="wish" data-wish={wish.id}>
+              <div class="wish-head">
+                <span class="wish-name">{wish.name}</span>
+                {wish.price && <span class="wish-price">{wish.price}</span>}
+              </div>
+              {wish.details && <p class="wish-details">{wish.details}</p>}
+              {wish.reservedBy ? (
+                <span class="pill reserved">
+                  <Icon name="lock" size={14} /> Déjà réservé par {wish.reservedBy}
+                </span>
+              ) : (
+                <>
+                  <button type="button" class="offer-button" data-offer>
+                    <Icon name="gift" size={16} /> Je l'offre<span class="sr-only"> : {wish.name}</span>
+                  </button>
+                  <div class="offered" data-offered hidden>
+                    <span class="pill mine">
+                      <Icon name="check-circle" size={14} /> Vous l'offrez
+                    </span>
+                    <button type="button" class="undo-button" data-undo>
+                      Je ne l'offre plus<span class="sr-only"> : {wish.name}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="demo-owner-title">
+    <p class="panel-label"><Icon name="heart" size={16} /> Ce que voit Camille, au même moment</p>
+    <div class="screen">
+      <h3 id="demo-owner-title">La liste d'envies de Camille</h3>
+      <p class="secret"><Icon name="eye-off" size={18} /> Les réservations de vos proches vous sont cachées, pour garder la surprise.</p>
+      <ul class="wishes">
+        {
+          wishes.map((wish) => (
+            <li class="wish">
+              <div class="wish-head">
+                <span class="wish-name">{wish.name}</span>
+                {wish.price && <span class="wish-price">{wish.price}</span>}
+              </div>
+              {wish.details && <p class="wish-details">{wish.details}</p>}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="live-note" data-live-note aria-live="polite"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* Reservation of a wish in the demo: only the relative's panel changes. */
+  const SURPRISE_KEPT_MESSAGE = 'Mamie offre un cadeau… et Camille ne voit rien : la surprise est gardée.';
+  const UNDO_MESSAGE = 'Réservation annulée. Camille n’en a jamais rien su.';
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-wishlist-demo]')) {
+    const liveNote = demo.querySelector<HTMLElement>('[data-live-note]');
+
+    const showNote = (message: string) => {
+      if (!liveNote) return;
+      liveNote.textContent = message;
+      liveNote.classList.remove('is-visible');
+      // Restart the highlight animation, even when the same message is shown again
+      void liveNote.offsetWidth;
+      liveNote.classList.add('is-visible');
+    };
+
+    for (const wish of demo.querySelectorAll<HTMLElement>('[data-wish]')) {
+      const offerButton = wish.querySelector<HTMLButtonElement>('[data-offer]');
+      const offeredBlock = wish.querySelector<HTMLElement>('[data-offered]');
+      const undoButton = wish.querySelector<HTMLButtonElement>('[data-undo]');
+      if (!offerButton || !offeredBlock || !undoButton) continue;
+
+      offerButton.addEventListener('click', () => {
+        offerButton.hidden = true;
+        offeredBlock.hidden = false;
+        undoButton.focus();
+        showNote(SURPRISE_KEPT_MESSAGE);
+      });
+
+      undoButton.addEventListener('click', () => {
+        offeredBlock.hidden = true;
+        offerButton.hidden = false;
+        offerButton.focus();
+        showNote(UNDO_MESSAGE);
+      });
+    }
+  }
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .demo {
+      grid-template-columns: 1fr;
+    }
+  }
+  .panel-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.6rem;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .screen {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .screen h3 {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' 80;
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin-bottom: 0.35em;
+  }
+  .hint,
+  .secret {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .secret {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+  }
+  .secret :global(svg) {
+    flex: none;
+    margin-top: 0.15em;
+  }
+  .wishes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .wish {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+  }
+  .wish-head {
+    justify-self: stretch;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 800;
+  }
+  .wish-price {
+    white-space: nowrap;
+  }
+  .wish-details {
+    margin: -4px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+  }
+  .offer-button {
+    justify-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--brand);
+    color: var(--brand-ink);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .offer-button:hover {
+    background: var(--brand-strong);
+  }
+  .offer-button[hidden],
+  .offered[hidden] {
+    display: none;
+  }
+  .offered {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .undo-button {
+    min-height: 44px;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .undo-button:hover {
+    text-decoration: underline;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .reserved {
+    background: var(--info-soft);
+    color: var(--info-ink);
+  }
+  .mine {
+    background: var(--success-soft);
+    color: var(--success-ink);
+  }
+  .live-note {
+    margin: 12px 0 0;
+    min-height: 1.5em;
+    font-weight: 700;
+    color: var(--holly);
+  }
+  .live-note.is-visible {
+    animation: note-in 0.5s ease-out;
+  }
+  @keyframes note-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+</style>
